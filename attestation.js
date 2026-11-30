@@ -81,7 +81,7 @@
     const date = new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }).replace(/ /g, "\u00a0");
     const seuil = o.critical === null
       ? "Seuil de réussite : au moins 80 % de réponses adaptées. Excellence : au moins 95 %."
-      : "Seuil de réussite : au moins 80 % de décisions adaptées, sans erreur critique. Excellence : au moins 95 %, sans erreur critique.";
+      : "Seuil de réussite : au moins 80 % des points, sans erreur critique. Excellence : au moins 95 %, sans erreur critique.";
     const verbe = k === "participation" ? "a participé au serious game" : "a validé le serious game";
     return `<div class="sga-page"><div class="sga-frame">
       <div class="sga-top"><span><b>${esc(o.jeu)}</b></span><span>Équipe opérationnelle d'hygiène · AHNAC</span></div>
@@ -135,9 +135,12 @@
     dlg = document.createElement("dialog");
     dlg.className = "sga-dlg";
     dlg.setAttribute("aria-labelledby", "sga-t");
-    const msg = k === "participation"
+    let msg = k === "participation"
       ? "Le seuil de réussite n'est pas atteint pour ce parcours. Vous pouvez imprimer une attestation de participation, ou rejouer pour viser la réussite."
       : "Bravo, le seuil de réussite est atteint pour ce parcours.";
+    if (o.critical > 0) {
+      msg = "Au moins une erreur critique a été relevée. Consultez le bilan pour revoir les situations concernées. Vous pouvez imprimer une attestation de participation ou rejouer.";
+    }
     dlg.innerHTML = `<form class="sga-form" method="dialog">
       <h2 id="sga-t">${P.titre}</h2>
       <div class="sga-badge ${k === "participation" ? "p" : ""}">Palier : ${P.label}</div>

@@ -26,7 +26,9 @@ Chaque question s'appuie sur un **scénario clinique**, propose 3 à 4 options, 
 - **Streak** visible dès 3 bonnes réponses consécutives.
 - **Feedback bienveillant** avec source scientifique à chaque question.
 - **Écran de résultats** : trophée par palier (🌱 / 🎯 / 🏆 / ⭐), bilan par thématique avec barres animées, 3 « ce que vous emportez » personnalisés.
-- **Attestation nominative** imprimable en PDF (module commun `attestation.js`) : palier seul (Participation, Réussite à partir de 80 %, Réussite avec excellence à partir de 95 %), signée Dr Jean-Etienne Podik, EOH AHNAC.
+- **Attestation nominative** imprimable en PDF (module commun `attestation.js`) : palier seul (Participation, Réussite à partir de 80 % des points, Réussite avec excellence à partir de 95 % des points). La réussite et l’excellence exigent zéro erreur critique. Les choix critiques sont détaillés dans le bilan, même après correction. Attestation signée Dr Jean-Etienne Podik, EOH AHNAC.
+
+Le score global est affiché en pourcentage des points possibles. Le bilan par thématique mesure les réponses correctes au premier essai.
 
 ## 🚀 Utilisation
 
@@ -55,7 +57,7 @@ Aucun backend, aucune base de données, aucun cookie, aucun `localStorage`. Les 
 
 La version publique (`jetpod.github.io/PREV_BACT/`) mesure, sans cookie ni identifiant, les parcours démarrés, terminés et abandonnés, les attestations imprimées, le niveau atteint (4 paliers) et les questions manquées au premier essai. Aucun nom, aucune réponse cochée ni aucun score exact n'est transmis ; le joueur peut désactiver le suivi pédagogique dans le règlement.
 
-Les 54 objectifs à créer dans Plausible sont listés dans [GOALS.txt](GOALS.txt) ; le mode d'emploi et les indicateurs sont décrits dans [ANALYTICS.md](ANALYTICS.md). Test local : `node test-analytics.cjs`.
+Les 57 objectifs à créer dans Plausible sont listés dans [GOALS.txt](GOALS.txt) ; le mode d'emploi et les indicateurs sont décrits dans [ANALYTICS.md](ANALYTICS.md). Test local : `node test-analytics.cjs`.
 
 ## 📁 Structure
 
@@ -66,7 +68,7 @@ PREV_BACT/
 ├── game.js         # Logique + banque des 31 questions sourcées
 ├── analytics.js    # Mesure Plausible agrégée (liste fermée d'événements)
 ├── ANALYTICS.md    # Configuration Plausible et lecture des indicateurs
-├── GOALS.txt       # 54 objectifs à créer dans Plausible
+├── GOALS.txt       # 57 objectifs à créer dans Plausible
 ├── test-analytics.cjs
 ├── tools/plausible-goals/  # Script d'ajout automatique des objectifs
 └── README.md

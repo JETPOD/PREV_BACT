@@ -73,11 +73,14 @@ test('deux PDF A4 successifs ne contiennent que le nom correspondant', async (t)
     if (baseline) {
       await submit(baseline, name, index + 1);
       const original = await render(baseline, options);
-      const cleanReference = s => s.replace(/SG-\d{8}-[A-Z0-9]{3}/g, 'SG-REFERENCE');
+      const normalize = value => value
+        .replace(/SG-\d{8}-[A-Z0-9]{3}/g, 'SG-REFERENCE')
+        .replace(/^ +Seuil de réussite : au moins 80 % (?:de décisions adaptées|des points),/m,
+          'Seuil de réussite : au moins 80 %,');
       console.log('PDF pages, original and patched:', pages(original.info), pages(info));
       console.log('Contains text by page:', text.split('\f').slice(0, -1).map(p => Boolean(p.trim())));
       assert.equal(pages(info), pages(original.info));
-      assert.equal(cleanReference(text), cleanReference(original.text));
+      assert.equal(normalize(text), normalize(original.text));
     }
     const size = /Page size:\s+([\d.]+) x ([\d.]+) pts/.exec(info);
     assert.ok(size, info);

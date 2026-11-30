@@ -4,6 +4,7 @@
    ============================================================ */
 
 // =============== BANQUE DE QUESTIONS ===============
+// criticalOptions contient les indices d’origine des choix critiques proposés à la validation EOH.
 const QUESTIONS = {
   ide: {
     name: "IDE / IADE — Le geste juste",
@@ -79,6 +80,7 @@ const QUESTIONS = {
           "Friction 15 secondes à l'alcool 70 % + séchage spontané",
           "Nettoyage à la compresse sèche"
         ],
+        criticalOptions: [0, 2],
         correct: 1,
         explanation: "La désinfection de la valve à l'alcool 70 % pendant 15 secondes avant chaque accès est le geste-clé pour prévenir les bactériémies liées aux cathéters. Conformité nationale SPIADI 2024 : 44 % — il y a une marge d'amélioration.",
         source: "SPIADI 2024 · SF2H"
@@ -131,6 +133,7 @@ const QUESTIONS = {
           "Friction hydro-alcoolique",
           "Gants sans autre geste préalable"
         ],
+        criticalOptions: [2],
         correct: 1,
         explanation: "La friction hydro-alcoolique est requise avant tout accès à un dispositif intravasculaire. La conformité nationale SPIADI 2025 pour l'hygiène opérateur est de 46-55 % — un axe majeur d'amélioration.",
         source: "SPIADI 2025 · SF2H"
@@ -157,6 +160,7 @@ const QUESTIONS = {
           "Renforcez avec un pansement supplémentaire",
           "Réalisez la réfection sans délai selon protocole"
         ],
+        criticalOptions: [0, 1],
         correct: 2,
         explanation: "Un pansement souillé ou décollé doit être refait sans délai. Renforcer sans nettoyer expose au risque infectieux — c'est un des points-clés du bundle de manipulation.",
         source: "SF2H · Bundle EOH"
@@ -175,6 +179,7 @@ const QUESTIONS = {
           "Non — un CVP suffit pour une durée < 7 jours",
           "À discuter avec l'IDE"
         ],
+        criticalOptions: [0],
         correct: 1,
         explanation: "Pour une antibiothérapie IV de courte durée avec un accès périphérique correct, le CVP est adapté. Chaque jour-cathéter supplémentaire augmente le risque de BLC — l'indication doit être stricte.",
         source: "SF2H · PROPIAS axe 3"
@@ -229,6 +234,7 @@ const QUESTIONS = {
           "Non indiqué par défaut chez une patiente continente",
           "48 heures post-op systématique"
         ],
+        criticalOptions: [0, 2],
         correct: 1,
         explanation: "Chez une patiente continente sortant d'une chirurgie orthopédique programmée sans complication, le sondage vésical n'est pas indiqué. C'est un facteur majeur de bactériémies urinaires nosocomiales évitables.",
         source: "HAS · SF2H"
@@ -390,6 +396,7 @@ const QUESTIONS = {
           "Ne pas sonder sauf indication médicale écrite",
           "Sonder systématiquement les personnes âgées"
         ],
+        criticalOptions: [0, 2],
         correct: 1,
         explanation: "Aucun sondage sans indication écrite. Le confort n'est pas une indication — la sonde urinaire multiplie par 3 à 4 le risque de bactériémie d'origine urinaire.",
         source: "HAS · SF2H"
@@ -431,9 +438,8 @@ const state = {
   qIndex: 0,
   score: 0,
   streak: 0,
-  answers: [],           // { theme, correct, firstTry }
-  attempted: false,      // question courante déjà tentée ?
-  shuffledOptions: []    // ordres mélangés pour la question courante
+  answers: [],           // { theme, firstTry, wrongOptions }
+  wrongOptions: []       // indices d’origine des erreurs à la question courante
 };
 
 // =============== UTILITAIRES ===============
@@ -473,6 +479,7 @@ function startGame(trackKey) {
   state.score = 0;
   state.streak = 0;
   state.answers = [];
+  showCriticalDebrief([]);
   const track = QUESTIONS[trackKey];
   $('q-total').textContent = track.questions.length;
   window.bcAnalytics?.trackStart(trackKey);
@@ -483,7 +490,7 @@ function startGame(trackKey) {
 function renderQuestion() {
   const track = QUESTIONS[state.track];
   const q = track.questions[state.qIndex];
-  state.attempted = false;
+  state.wrongOptions = [];
 
   // Header progress
   $('q-current').textContent = state.qIndex + 1;
@@ -506,7 +513,6 @@ function renderQuestion() {
 
   // Options — mélange à chaque partie
   const shuffled = shuffle(q.options.map((opt, i) => ({ text: opt, originalIndex: i })));
-  state.shuffledOptions = shuffled;
 
   const container = $('options-container');
   container.innerHTML = '';
@@ -529,7 +535,7 @@ function selectOption(btn, originalIndex) {
   const track = QUESTIONS[state.track];
   const q = track.questions[state.qIndex];
   const isCorrect = originalIndex === q.correct;
-  const isFirstTry = !state.attempted;
+  const isFirstTry = state.wrongOptions.length === 0;
 
   if (isCorrect) {
     // Marquer visuellement
@@ -557,17 +563,17 @@ function selectOption(btn, originalIndex) {
     $('feedback-source').textContent = 'Source : ' + q.source;
 
     // Enregistrer la réponse
-    state.answers.push({ theme: q.theme, correct: true, firstTry: isFirstTry });
+    state.answers.push({ theme: q.theme, firstTry: isFirstTry, wrongOptions: state.wrongOptions });
 
     // Afficher bouton suivant
     $('btn-next').hidden = false;
     $('btn-next').focus();
   } else {
     // Mauvaise réponse : marquer, désactiver cette option, permettre un nouvel essai
+    state.wrongOptions.push(originalIndex);
     btn.classList.add('wrong');
     btn.disabled = true;
-    if (!state.attempted) window.bcAnalytics?.trackMiss(state.track, state.qIndex);
-    state.attempted = true;
+    if (isFirstTry) window.bcAnalytics?.trackMiss(state.track, state.qIndex);
     state.streak = 0;
 
     // Feedback erreur (temporaire, sans révéler la bonne)
@@ -594,7 +600,7 @@ function selectOption(btn, originalIndex) {
         $('feedback-title').textContent = 'Voici la bonne réponse — +5 points';
         $('feedback-text').textContent = q.explanation;
         $('feedback-source').textContent = 'Source : ' + q.source;
-        state.answers.push({ theme: q.theme, correct: true, firstTry: false });
+        state.answers.push({ theme: q.theme, firstTry: false, wrongOptions: state.wrongOptions });
         $('btn-next').hidden = false;
         $('btn-next').focus();
       }
@@ -621,6 +627,29 @@ function quitGame() {
   }
 }
 
+function criticalErrors() {
+  const questions = QUESTIONS[state.track].questions;
+  return state.answers.flatMap((answer, index) => {
+    const question = questions[index];
+    return answer.wrongOptions
+      .filter(option => question.criticalOptions?.includes(option))
+      .map(option => ({ question, option }));
+  });
+}
+
+function showCriticalDebrief(errors) {
+  $('critical-debrief').hidden = errors.length === 0;
+  $('critical-list').replaceChildren();
+  errors.forEach(({ question, option }) => {
+    const item = document.createElement('li');
+    const choice = document.createElement('strong');
+    choice.textContent = question.theme + ' — ' + question.options[option];
+    item.append(choice, document.createElement('br'), question.scenario,
+      document.createElement('br'), question.explanation);
+    $('critical-list').appendChild(item);
+  });
+}
+
 // =============== RÉSULTATS ===============
 function showResults() {
   const track = QUESTIONS[state.track];
@@ -630,7 +659,7 @@ function showResults() {
 
   $('score-final').textContent = state.score;
   $('score-max').textContent = maxScore;
-  $('score-pct').textContent = pct + ' % de la performance maximale';
+  $('score-pct').textContent = pct + ' % des points possibles';
 
   // Niveau + trophée
   let level, trophy, takeaways;
@@ -668,7 +697,18 @@ function showResults() {
     ];
   }
 
+  const errors = criticalErrors();
+  if (errors.length > 0) {
+    level = 'Points de sécurité à revoir';
+    trophy = '🎯';
+    takeaways = [
+      'Relisez les situations signalées et repérez le geste qui protège le patient.',
+      'Sollicitez le référent EOH en cas de doute sur le protocole.',
+      'Rejouez le parcours pour vous entraîner sur ces situations.'
+    ];
+  }
   $('result-level').textContent = level;
+  showCriticalDebrief(errors);
 
   // Mesure agrégée : achèvement et palier, jamais le score exact
   const levelKey = pct < 50 ? 'En apprentissage' : pct < 70 ? 'Bon niveau' : pct < 90 ? 'Excellent' : 'Expert';
@@ -687,9 +727,8 @@ function showResults() {
   // Bilan par thématique
   const themeStats = {};
   state.answers.forEach(a => {
-    if (!themeStats[a.theme]) themeStats[a.theme] = { correct: 0, total: 0, firstTry: 0 };
+    if (!themeStats[a.theme]) themeStats[a.theme] = { total: 0, firstTry: 0 };
     themeStats[a.theme].total += 1;
-    if (a.correct) themeStats[a.theme].correct += 1;
     if (a.firstTry) themeStats[a.theme].firstTry += 1;
   });
 
@@ -723,7 +762,7 @@ function openAttestation() {
   const maxScore = track.questions.length * 15;
   window.SGAttestation && window.SGAttestation.open({
     jeu: 'Bactério Challenge', module: `parcours ${track.name.replace(/\s*—\s*/g, ' : ')}`, code: 'BC', color: '#01696F',
-    ratio: state.score / maxScore, critical: null,
+    ratio: state.score / maxScore, critical: criticalErrors().length,
     track: (n) => { window.bcAnalytics?.trackAttestation(n); }
   });
 }

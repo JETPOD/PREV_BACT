@@ -6,7 +6,7 @@ Tous les noms commencent par **BC** pour ne pas se mélanger avec les objectifs 
 
 ## Créer les objectifs
 
-Dans Plausible, ouvrir le site **jetpod.github.io**, puis **Settings → Goals → Add goal → Custom event**. Créer les 54 objectifs du fichier [GOALS.txt](GOALS.txt), avec les noms exacts (accents, espaces et zéros initiaux compris).
+Dans Plausible, ouvrir le site **jetpod.github.io**, puis **Settings → Goals → Add goal → Custom event**. Créer les 57 objectifs du fichier [GOALS.txt](GOALS.txt), avec les noms exacts (accents, espaces et zéros initiaux compris).
 
 Pour les ajouter automatiquement, utiliser le script [tools/plausible-goals](tools/plausible-goals/README.md) : il ouvre Plausible dans Chrome, vous vous connectez, puis il crée les objectifs manquants.
 
@@ -91,7 +91,7 @@ Après création des objectifs, ouvrir le [jeu public](https://jetpod.github.io/
 
 ## Test local
 
-`node test-analytics.cjs` vérifie les 54 noms autorisés, le nettoyage des envois et la désactivation du suivi pédagogique. Il n'envoie aucune requête.
+`node test-analytics.cjs` vérifie les 57 noms autorisés, le nettoyage des envois et la désactivation du suivi pédagogique. Il n'envoie aucune requête.
 
 ## Attestation de fin de parcours
 
